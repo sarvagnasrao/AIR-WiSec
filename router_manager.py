@@ -356,32 +356,32 @@ class RouterManager:
         if not keywords:
             return self.generate_random_password(length)
 
-        # Generate random length between 8-12
-        target_length = random.randint(8, 12)
-        
-        # Pick 1-2 keywords randomly as inspiration
+        # Pick 1-2 keywords randomly
         num_keywords = random.randint(1, min(2, len(keywords)))
         selected = random.sample(keywords, num_keywords)
         
-        # Take a small fragment from each keyword (2-4 chars)
-        password_parts = []
-        for keyword in selected:
-            fragment_len = random.randint(2, min(4, len(keyword)))
-            start_pos = random.randint(0, max(0, len(keyword) - fragment_len))
-            password_parts.append(keyword[start_pos:start_pos + fragment_len])
+        # Use only shell-safe separators (avoid quotes, ampersands, etc.)
+        separators = ['_', '-', '@', '#']
+        separator = random.choice(separators)
+        password = separator.join(selected)
         
-        # Join fragments
-        password = "".join(password_parts)
+        # Add random digits/safe symbols for extra security (avoid shell special chars)
+        extra_chars = random.randint(2, 4)
+        # Use only alphanumeric and safe symbols
+        safe_symbols = '!@#$_-'
+        suffix = ''.join(random.choices(string.digits + safe_symbols, k=extra_chars))
+        password = password + suffix
         
-        # Fill remaining space with random chars/numbers
-        remaining = target_length - len(password)
-        if remaining > 0:
-            password += "".join(random.choices(string.ascii_lowercase + string.digits, k=remaining))
-        elif len(password) > target_length:
-            # Trim if too long
-            password = password[:target_length]
+        # Enforce 8-12 character length
+        if len(password) > 12:
+            password = password[:12]  # Trim to 12 chars
+        elif len(password) < 8:
+            # Pad with random chars to reach 8 chars
+            padding_needed = 8 - len(password)
+            padding = ''.join(random.choices(string.digits + string.ascii_lowercase, k=padding_needed))
+            password = password + padding
         
-        self.app_state["logs"].append(f"Generated password using keyword fragments: {password}")
+        self.app_state["logs"].append(f"Generated password using keywords: {password}")
         return password
 
     def close(self):

@@ -300,10 +300,7 @@ class AttackAnalyzer:
             report.append("   • Enable MAC filtering on your router")
         elif attacker_info['confidence'] == "Medium":
             report.append(f"   • Investigate MAC address: {attacker_info['mac']}")
-            report.append("   • Attacker is using MAC spoofing - consider 802.11w (PMF)")
-        else:
-            report.append("   • Attacker is using advanced spoofing techniques")
-            report.append("   • Enable 802.11w (Protected Management Frames) on your router")
+            report.append("   • Attacker is using MAC spoofing")
         
         if stats['broadcast_packets'] > stats['targeted_packets']:
             report.append("   • Attack was primarily broadcast - all clients affected")
@@ -312,7 +309,6 @@ class AttackAnalyzer:
         
         report.append("   • Change WiFi password immediately (already done automatically)")
         report.append("   • Monitor network for suspicious activity")
-        report.append("   • Consider enabling WPA3 if supported by your router")
         report.append("")
         
         report.append("=" * 80)

@@ -134,7 +134,6 @@ document.addEventListener('DOMContentLoaded', function () {
         const changePwBtn = document.getElementById('change-wifi-password-btn');
         const editBtn = document.getElementById('edit-current-router-btn');
         const deleteBtn = document.getElementById('delete-current-router-btn');
-        const viewCredsBtn = document.getElementById('view-passwords-btn');
 
         if (router) {
             controlEssid.textContent = router.essid;
@@ -166,7 +165,6 @@ document.addEventListener('DOMContentLoaded', function () {
             changePwBtn.style.display = router.has_control ? 'block' : 'none';
             editBtn.style.display = 'block';
             deleteBtn.style.display = 'block';
-            viewCredsBtn.style.display = 'block';
 
         } else {
             const currentEssid = document.getElementById('current-essid').textContent;
@@ -187,7 +185,6 @@ document.addEventListener('DOMContentLoaded', function () {
             changePwBtn.style.display = 'none';
             editBtn.style.display = 'none';
             deleteBtn.style.display = 'none';
-            viewCredsBtn.style.display = 'block';
         }
     }
 
@@ -199,32 +196,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    document.getElementById('view-passwords-btn').addEventListener('click', () => {
-        const viewPasswordsPopup = document.getElementById('view-passwords-popup');
-        const wifiPasswordsList = document.getElementById('wifi-passwords-list');
-        viewPasswordsPopup.style.display = 'block';
-        wifiPasswordsList.innerHTML = '<p>DECRYPTING...</p>';
 
-        fetch('/get_saved_wifi_passwords')
-            .then(response => response.json())
-            .then(data => {
-                wifiPasswordsList.innerHTML = '';
-                if (data.length === 0) {
-                    wifiPasswordsList.innerHTML = '<p>NO CREDENTIALS FOUND.</p>';
-                } else {
-                    data.forEach(item => {
-                        const div = document.createElement('div');
-                        div.className = 'password-item';
-                        div.innerHTML = `<strong>${item.ssid}</strong>: <span style="color: var(--accent-color);">${item.password}</span>`;
-                        wifiPasswordsList.appendChild(div);
-                    });
-                }
-            })
-            .catch(err => {
-                wifiPasswordsList.innerHTML = '<p>ERROR RETRIEVING DATA.</p>';
-                console.error(err);
-            });
-    });
 
     document.getElementById('edit-current-router-btn').addEventListener('click', () => {
         if (currentRouterData) {
@@ -464,7 +436,6 @@ document.addEventListener('DOMContentLoaded', function () {
             if (changePasswordPopup) changePasswordPopup.style.display = 'none';
             if (keywordManagerPopup) keywordManagerPopup.style.display = 'none';
             if (editKeywordPopup) editKeywordPopup.style.display = 'none';
-            document.getElementById('view-passwords-popup').style.display = 'none';
 
             // Clear router credentials form
             document.getElementById('router-id-input').value = '';
@@ -665,9 +636,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         if (event.target == editKeywordPopup) {
             editKeywordPopup.style.display = 'none';
-        }
-        if (event.target == document.getElementById('view-passwords-popup')) {
-            document.getElementById('view-passwords-popup').style.display = 'none';
         }
     });
 

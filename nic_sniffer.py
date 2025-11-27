@@ -304,7 +304,9 @@ class WifiSniffer:
                     if victim_mac and victim_mac.lower() != 'ff:ff:ff:ff:ff:ff':  # Not broadcast
                         self.victim_macs.add(victim_mac.lower())
                     
-                    alert = f"ALERT: Deauthentication attack #{self.attack_counters['deauth']} detected! Victim: {victim_mac}"
+                    # Display cleaner victim info in logs
+                    victim_display = "Broadcast (all clients)" if victim_mac and victim_mac.lower() == 'ff:ff:ff:ff:ff:ff' else victim_mac
+                    alert = f"ALERT: Deauthentication attack #{self.attack_counters['deauth']} detected! Victim: {victim_display}"
                     self.app_state["logs"].append(alert)
 
     def counter_attack(self):

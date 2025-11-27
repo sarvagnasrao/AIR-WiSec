@@ -195,7 +195,7 @@ def watchdog_thread():
                             app_state["current_router"]["wifi_password"] = wifi_pass
                             
                         app_state["logs"].append(f"Loaded router credentials for {essid}")
-                        check_router_control(essid)
+                        threading.Thread(target=check_router_control, args=(essid,)).start()
                     else:
                         app_state["current_router"] = None
                         app_state["owned_network"] = False
@@ -571,6 +571,11 @@ def _change_password(router_details, new_password, update_password):
                 if update_password and success:
                     db.update_router(router_details['id'], router_details['essid'], router_details['router_ip'], router_details['username'], new_password)
                     app_state["logs"].append("Router control panel password updated in the database.")
+                
+                # Update displayed WiFi password in UI
+                if success and app_state.get("current_router"):
+                    app_state["current_router"]["wifi_password"] = new_password
+                    app_state["logs"].append(f"✓ WiFi password updated in display: {new_password}")
             else:
                 app_state["logs"].append("Failed to change Wi-Fi password.")
         else:
@@ -599,34 +604,7 @@ def change_password_route():
     threading.Thread(target=_change_password, args=(app_state["current_router"], new_password, update_password)).start()
     return jsonify({"message": "Password change initiated."})
 
-@app.route('/get_saved_wifi_passwords', methods=['GET'])
-def get_saved_wifi_passwords():
-    try:
-        # Get list of all connections
-        result = subprocess.run(['nmcli', '-f', 'NAME,TYPE', 'connection', 'show'], capture_output=True, text=True)
-        connections = []
-        for line in result.stdout.splitlines():
-            if '802-11-wireless' in line:
-                # Extract SSID (NAME) - assuming standard output format
-                parts = line.split()
-                # The name might contain spaces, so we take everything up to the last column (TYPE)
-                name = " ".join(parts[:-1])
-                connections.append(name)
-        
-        passwords = []
-        for conn in connections:
-            try:
-                # Get password for each connection
-                res = subprocess.run(['nmcli', '-s', '-g', '802-11-wireless-security.psk', 'connection', 'show', conn], capture_output=True, text=True)
-                pwd = res.stdout.strip()
-                if pwd:
-                    passwords.append({"ssid": conn, "password": pwd})
-            except Exception:
-                pass
-                
-        return jsonify(passwords)
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
+
 
 @app.route('/generate_password', methods=['GET'])
 def generate_password_route():
